@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SunnySocialBoost</title>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Roboto, sans-serif;
+    background: #0F1729;
+    color: #F7F5F1;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #2A3547;
+  }
+  .logo {
+    height: 32px; width: 32px;
+    background: #1FAA59;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold;
+  }
+  .brand { font-weight: bold; }
+  .container { max-width: 600px; margin: 0 auto; padding: 24px 20px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .eyebrow { color: #1FAA59; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .service-card {
+    background: #131D2E;
+    border: 1px solid #2A3547;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .service-info .platform { font-size: 11px; color: #64748B; text-transform: uppercase; }
+  .service-info .name { font-weight: 600; margin: 2px 0; }
+  .service-info .price { font-size: 13px; color: #64748B; }
+  .price strong { color: #1FAA59; }
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center; justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #131D2E;
+    border: 1px solid #2A3547;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px; border-bottom: 1px solid #2A3547;
+  }
+  .modal-body { padding: 20px; }
+  label { display: block; font-size: 14px; color: #94A3B8; margin-bottom: 6px; }
+  input {
+    width: 100%;
+    background: #0F1729;
+    border: 1px solid #2A3547;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #F7F5F1;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .total-box {
+    background: #0F1729;
+    border: 1px solid #2A3547;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .total-box .amount { font-size: 20px; font-weight: bold; font-family: monospace; }
+  button.pay-btn {
+    width: 100%;
+    background: #1FAA59;
+    color: white;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button.pay-btn:disabled { background: #2A3547; color: #64748B; }
+  .close-btn {
+    background: none; border: none; color: #64748B;
+    font-size: 22px; cursor: pointer;
+  }
+  .error-box {
+    background: rgba(232,162,61,0.1);
+    border: 1px solid rgba(232,162,61,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    color: #E8A23D;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .hint { font-size: 12px; color: #475569; text-align: center; margin-top: 12px; }
+  .success-box {
+    background: #131D2E;
+    border: 1px solid #2A3547;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    max-width: 360px;
+  }
+  .success-icon {
+    height: 48px; width: 48px;
+    background: rgba(31,170,89,0.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+    color: #1FAA59;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">S</div>
+  <div class="brand">SunnySocialBoost</div>
+</div>
+
+<div class="container">
+  <div class="eyebrow">Live test</div>
+  <h1>Pick a service to test the real payment flow</h1>
+
+  <div id="services"></div>
+</div>
+
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:11px;color:#64748B;text-transform:uppercase;" id="modalPlatform"></div>
+        <div style="font-weight:600;font-size:18px;" id="modalName"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>Email address</label>
+      <input type="email" id="emailInput" placeholder="you@example.com" />
+
+      <label>Link or username</label>
+      <input type="text" id="linkInput" placeholder="t.me/yourgroup" />
+
+      <label id="qtyLabel">Quantity</label>
+      <input type="number" id="qtyInput" />
+
+      <div class="total-box">
+        <span style="color:#94A3B8;font-size:14px;">Total</span>
+        <span class="amount" id="totalAmount">₦0</span>
+      </div>
+
+      <div class="error-box" id="errorBox" style="display:none;"></div>
+
+      <button class="pay-btn" id="payBtn" onclick="handlePay()">Pay & Place Order (test mode)</button>
+      <p class="hint">Test mode — card 4084084084084081, any future expiry, CVV 408, PIN 0000, OTP 123456</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="successModal">
+  <div class="success-box">
+    <div class="success-icon">✓</div>
+    <h3 style="margin:0 0 8px;">Real payment confirmed!</h3>
+    <p style="color:#94A3B8;font-size:14px;margin:4px 0;" id="successRef"></p>
+    <p style="color:#94A3B8;font-size:14px;margin:4px 0 20px;">Your backend verified this with Paystack directly.</p>
+    <button class="pay-btn" onclick="document.getElementById('successModal').classList.remove('active')">Done</button>
+  </div>
+</div>
+
+<script>
+const PAYSTACK_PUBLIC_KEY = "pk_test_a55fae4d6363a18e8dfdef33b9556f413497efe0";
+const API_BASE_URL = "https://sunnysocialboost-backend.onrender.com";
+
+const SERVICES = [
+  { id: "tg-join", platform: "Telegram", name: "Group Members", unit: "member", price: 8, min: 50, max: 5000 },
+  { id: "wa-members", platform: "WhatsApp", name: "Channel Followers", unit: "follower", price: 10, min: 50, max: 3000 },
+  { id: "ig-followers", platform: "Instagram", name: "Followers", unit: "follower", price: 12, min: 100, max: 10000 },
+];
+
+let activeService = null;
+
+function formatNaira(n) {
+  return "₦" + n.toLocaleString("en-NG");
+}
+
+function renderServices() {
+  const container = document.getElementById("services");
+  container.innerHTML = SERVICES.map(s => `
+    <div class="service-card" onclick='openModal(${JSON.stringify(s)})'>
+      <div class="service-info">
+        <div class="platform">${s.platform}</div>
+        <div class="name">${s.name}</div>
+        <div class="price"><strong>${formatNaira(s.price)}</strong>/${s.unit} · min ${s.min}</div>
+      </div>
+      <div style="color:#475569;">›</div>
+    </div>
+  `).join("");
+}
+
+function openModal(service) {
+  activeService = service;
+  document.getElementById("modalPlatform").textContent = service.platform;
+  document.getElementById("modalName").textContent = service.name;
+  document.getElementById("qtyLabel").textContent = `Quantity (min ${service.min})`;
+  document.getElementById("qtyInput").value = service.min;
+  document.getElementById("qtyInput").min = service.min;
+  document.getElementById("qtyInput").max = service.max;
+  document.getElementById("emailInput").value = "";
+  document.getElementById("linkInput").value = "";
+  document.getElementById("errorBox").style.display = "none";
+  updateTotal();
+  document.getElementById("orderModal").classList.add("active");
+}
+
+function closeModal() {
+  document.getElementById("orderModal").classList.remove("active");
+}
+
+function updateTotal() {
+  const qty = Number(document.getElementById("qtyInput").value) || activeService.min;
+  const total = qty * activeService.price;
+  document.getElementById("totalAmount").textContent = formatNaira(total);
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "qtyInput") updateTotal();
+});
+
+function showError(msg) {
+  const box = document.getElementById("errorBox");
+  box.textContent = msg;
+  box.style.display = "block";
+}
+
+async function handlePay() {
+  const email = document.getElementById("emailInput").value.trim();
+  const link = document.getElementById("linkInput").value.trim();
+  const qty = Number(document.getElementById("qtyInput").value) || activeService.min;
+  const total = qty * activeService.price;
+  const payBtn = document.getElementById("payBtn");
+
+  if (!email || !link) {
+    showError("Fill in your email and link first.");
+    return;
+  }
+
+  document.getElementById("errorBox").style.display = "none";
+  payBtn.disabled = true;
+  payBtn.textContent = "Starting payment…";
+
+  try {
+    const initRes = await fetch(`${API_BASE_URL}/api/orders/initialize`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email, amountNaira: total,
+        service: `${activeService.platform} ${activeService.name}`,
+        qty, link
+      }),
+    });
+    const initData = await initRes.json();
+    if (!initRes.ok) throw new Error(initData.error || "Could not start payment.");
+
+    payBtn.disabled = false;
+    payBtn.textContent = "Pay & Place Order (test mode)";
+
+    const handler = PaystackPop.setup({
+      key: PAYSTACK_PUBLIC_KEY,
+      email,
+      amount: Math.round(total * 100),
+      ref: initData.reference,
+      callback: function(response) {
+        payBtn.disabled = true;
+        payBtn.textContent = "Confirming payment…";
+        fetch(`${API_BASE_URL}/api/orders/verify/${response.reference}`)
+          .then(r => r.json())
+          .then(verifyData => {
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay & Place Order (test mode)";
+            if (verifyData.status === "paid") {
+              closeModal();
+              document.getElementById("successRef").textContent = "Reference: " + response.reference;
+              document.getElementById("successModal").classList.add("active");
+            } else {
+              showError("Could not verify. Reference: " + response.reference);
+            }
+          })
+          .catch(() => {
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay & Place Order (test mode)";
+            showError("Verification failed. Reference: " + response.reference);
+          });
+      },
+      onClose: function() {
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay & Place Order (test mode)";
+      },
+    });
+    handler.openIframe();
+  } catch (err) {
+    payBtn.disabled = false;
+    payBtn.textContent = "Pay & Place Order (test mode)";
+    showError(err.message || "Something went wrong.");
+  }
+}
+
+renderServices();
+</script>
+
+</body>
+</html>
