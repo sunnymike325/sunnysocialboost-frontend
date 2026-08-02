@@ -142,8 +142,8 @@
 </div>
 
 <div class="container">
-  <div class="eyebrow">Live test</div>
-  <h1>Pick a service to test the real payment flow</h1>
+  <div class="eyebrow">Real engagement, small batches</div>
+  <h1>Genuine members and followers — no bots</h1>
 
   <div id="services"></div>
 </div>
@@ -195,9 +195,10 @@ const PAYSTACK_PUBLIC_KEY = "pk_test_a55fae4d6363a18e8dfdef33b9556f413497efe0";
 const API_BASE_URL = "https://sunnysocialboost-backend.onrender.com";
 
 const SERVICES = [
-  { id: "tg-join", platform: "Telegram", name: "Group Members", unit: "member", price: 8, min: 50, max: 5000 },
-  { id: "wa-members", platform: "WhatsApp", name: "Channel Followers", unit: "follower", price: 10, min: 50, max: 3000 },
-  { id: "ig-followers", platform: "Instagram", name: "Followers", unit: "follower", price: 12, min: 100, max: 10000 },
+  { id: "tg-join", platform: "Telegram", name: "Group Members", unit: "member", price: 15, min: 10, max: 50 },
+  { id: "wa-members", platform: "WhatsApp", name: "Channel Followers", unit: "follower", price: 15, min: 10, max: 50 },
+  { id: "ig-followers", platform: "Instagram", name: "Followers", unit: "follower", price: 20, min: 10, max: 30 },
+  { id: "fb-followers", platform: "Facebook", name: "Page Followers", unit: "follower", price: 15, min: 10, max: 50 },
 ];
 
 let activeService = null;
